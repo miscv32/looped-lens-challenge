@@ -6,7 +6,7 @@
 # given the prompt.
 
 # module.function, a module of this directory.
-lens: lenses.logit_lens
+lens: lenses.mlp_lens
 
 # The model has 24 layers, but layers 6-17 run three times per forward pass, so a token passes
 # through 48 layer visits, numbered 0-47 in the order they run. These are layer 12 in each of

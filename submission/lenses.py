@@ -28,8 +28,61 @@ Everything in this module executes on NDIF, so it can import only what NDIF has:
 library, torch, numpy, transformers and nnsight among others.
 """
 
+from pathlib import Path
+
 import torch
 from nnsight import TransformersModel
+
+
+REPOSITORY = "jadonm/inkling-mlp"
+_weights = {}
+_mlps = {}
+
+# Read locally at import so NDIF receives the IDs with the lens.
+_blocked_ids = tuple(map(int, Path(__file__).with_name("blocked_ids.txt").read_text().split()))
+_blocked_by_device = {}
+
+
+def mask_logits(logits):
+    """Mask special tokens, invalid decodes and tokens without letters or numbers."""
+    device = logits.device
+    if device not in _blocked_by_device:
+        _blocked_by_device[device] = torch.tensor(_blocked_ids, dtype=torch.long, device=device)
+    return logits.index_fill(-1, _blocked_by_device[device], -torch.inf)
+
+
+def make_mlp(residual=True):
+    mlp = torch.nn.Sequential(
+        torch.nn.Linear(2304, 512),
+        torch.nn.GELU(),
+        torch.nn.Linear(512, 2304),
+    )
+    if residual:
+        torch.nn.init.zeros_(mlp[-1].weight)
+        torch.nn.init.zeros_(mlp[-1].bias)
+        # Older checkpoints have identical parameter shapes but no skip connection.
+        mlp.register_buffer("residual", torch.tensor(True))
+    return mlp
+
+
+def corrected_state(mlp, x):
+    """Apply the learned correction to Inkling's normalized state."""
+    return x + mlp(x.float()).to(x.dtype)
+
+
+def mlp_lens(model, h, block_states, layer):
+    if not _weights:
+        _weights.update(fetch(REPOSITORY, "mlp_lr4-3c5967d953ea.safetensors"))
+    residual = "residual" in _weights
+    x = model.model.language_model.norm(h) if residual else h
+    if x.device not in _mlps:
+        mlp = make_mlp(residual=residual)
+        mlp.load_state_dict(_weights)
+        _mlps[x.device] = mlp.to(device=x.device, dtype=torch.float32 if residual else x.dtype).requires_grad_(False)
+
+    mlp = _mlps[x.device]
+    state = corrected_state(mlp, x) if residual else mlp(x)
+    return mask_logits(model.lm_head(state).float()).topk(10).indices
 
 
 def logit_lens(model: TransformersModel, h: torch.Tensor, block_states: torch.Tensor, layer: int) -> torch.Tensor:
@@ -51,7 +104,7 @@ def logit_lens(model: TransformersModel, h: torch.Tensor, block_states: torch.Te
         torch.Tensor: The ten likeliest token ids, best first. Shape [10], dtype torch.int64.
     """
     scores = model.lm_head(model.model.language_model.norm(h))  # [vocabulary]
-    return scores.float().topk(10).indices
+    return mask_logits(scores.float()).topk(10).indices
 
 
 def fetch(repository: str, filename: str, token: str | None = None) -> dict:
