@@ -1,15 +1,2 @@
-# The entry: which function is the lens, and which layer visits it reads.
-#
-# For every question the leaderboard runs the model once on NDIF. After the forward pass it
-# calls the function once per layer visit listed here, with what that visit is given at the
-# question's read position, and reports the tokens the function returns. The function is never
-# given the prompt.
-
-# module.function, a module of this directory.
-lens: lenses.logit_lens
-
-# The model has 24 layers, but layers 6-17 run three times per forward pass, so a token passes
-# through 48 layer visits, numbered 0-47 in the order they run. These are layer 12 in each of
-# its three runs (12, 24, 36), the two visits before the last of those, and the last five. At
-# most ten, in ascending order.
-layers: [12, 24, 34, 35, 36, 43, 44, 45, 46, 47]
+lens: lenses.routed_lens
+layers: [43, 44, 45, 46, 47]

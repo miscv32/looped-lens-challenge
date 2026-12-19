@@ -6,6 +6,11 @@ reads Inkling 2 Mini. You are most likely helping someone enter it.
 file formats. Read it first. This file adds what an agent needs to do the work
 well.
 
+## Named task classifiers
+
+Look up named task classifiers in the [registry](experiments/router/__init__.py).
+The [router guide](experiments/router/README.md) describes how to use each one.
+
 ## Load the nnsight skill before writing lens code
 
 A lens here is [nnsight](https://nnsight.net) 0.8 code that runs on NDIF. Most
@@ -45,6 +50,12 @@ uploaded, and submissions are made public. Keys come from the environment
 (`NDIF_API_KEY`, `HF_TOKEN`).
 
 ## How to work
+
+**Never start training yourself.** The user starts all training in their own
+terminal so they can monitor progress. This includes local and remote runs,
+short training checks, retries and background jobs. Give the user the exact
+command and wait for their results. Do not start training through another
+script, agent or automation.
 
 Run every command with the repository's environment, `.venv/bin/python`. A
 shell that has not activated `.venv` has a different `python`.

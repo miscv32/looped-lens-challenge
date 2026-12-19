@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><!-- title --></title>
+<style>
+@font-face { font-family: Doto; src: url(<!-- fonts -->/doto-500.ttf); font-weight: 500 }
+@font-face { font-family: CM; src: url(<!-- fonts -->/cmunrm.woff) }
+@font-face { font-family: CM; src: url(<!-- fonts -->/cmunbx.woff); font-weight: bold }
+body { background: #121212; color: #e0e0e0; font: 18px CM, serif; margin: 4vh 5vw 6vh clamp(1rem, 12vw, 14rem) }
+h1 { font: 500 clamp(1.5rem, 8vw, 3rem) Doto, monospace; margin: 0 0 1.4rem }
+h2 { font-size: 1em }
+div { overflow: auto; max-height: 80vh; margin-bottom: 2rem }
+table { border-spacing: 0; text-align: right }
+th, td { padding: .36rem .9rem; white-space: nowrap; font-weight: normal }
+th:first-child { position: sticky; left: 0; background: #121212; text-align: left; padding-left: 0; z-index: 1 }
+thead th { position: sticky; top: 0; background: #121212; vertical-align: bottom; z-index: 2; border-bottom: 1px solid #444 }
+thead th:first-child { z-index: 3 }
+a { color: #4dabf7; text-decoration-thickness: 1px; text-underline-offset: .15em }
+a:visited { color: #9775fa }
+small, span { color: #aaa; font-size: .82em }
+small { display: block; margin-top: .3rem }
+span { float: right; margin: .2em 0 0 1.5rem }
+td { min-width: 7rem; background: linear-gradient(to right, #4dabf77a var(--score), #282828 var(--score)) center bottom / calc(100% - 1.8rem) 2px no-repeat }
+.best { color: #72bcfa }
+tbody tr:first-child > * { font-weight: bold; padding-block: .7rem }
+tbody tr:first-child td { background: none }
+tbody tr:first-child > * { border-bottom: 1px solid #444 }
+tbody tr:hover > * { background-color: #202020 }
+@media (max-width: 600px) {
+  body { margin: 1rem; font-size: 16px }
+  th:first-child { white-space: normal; min-width: 8rem }
+  span { float: none; margin-left: .3rem }
+}
+</style>
+<h1><!-- title --></h1>
+<!-- results -->
+</html>
